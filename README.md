@@ -2,9 +2,21 @@
 
 PULSE investigates public evidence surrounding a dependency release across a declared set of downstream repositories. It preserves source provenance, separates automated candidates from reviewed evidence, and makes missing or insufficient evidence visible in reports, analytics, and an interactive investigation interface.
 
-**Status:** working local prototype with bounded technical validation and partial stakeholder validation. The cumulative implementation on the linked development branch includes the collection engine, PostgreSQL/dbt analytics, Power BI project, React/FastAPI interface, and an isolated evidence-depth experiment. See the [repository audit](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/audits/2026-10-17-project-briefing.md) for commit-pinned evidence and claim boundaries.
+**Status:** working local prototype with bounded technical validation and partial stakeholder validation. The implementation on this branch includes the collection engine, PostgreSQL/dbt analytics, Power BI project, React/FastAPI interface, and an isolated evidence-depth experiment. See the [repository audit](docs/audits/2026-10-17-project-briefing.md) for commit-pinned evidence and claim boundaries.
 
-> **Code location:** `main` contains the Phase 1 engine. The [cumulative implementation](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/tree/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09) contains the later analytics, interface, and experiment. Links below are pinned to that implementation. Its integration PR was not merged: [CI](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/actions/runs/39053868183) passed lint but reported **14 failed, 164 passed, and 26 skipped tests**. Main receives this documentation update only; later-code integration remains pending fixes.
+> **Audit scope:** the October 17, 2026 audit inspected the cumulative implementation at commit `49dbbae`. This integration brings that implementation, the evidence briefing, and this README into `main`. The briefing preserves the repository state observed before integration.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Question** | Which public evidence shows what happened after a dependency release, and which questions remain unanswered? |
+| **Scope** | 2 release cases (pytest 8.0.0, urllib3 2.0.0) across 8 declared downstream repositories |
+| **Pipeline** | GitHub and PyPI collection, raw capture with content hashes, PostgreSQL, dbt, FastAPI, React/TypeScript, Power BI |
+| **Analytics** | 30 dbt models; 46 metric outputs replayed byte-identically across 2 governed snapshots |
+| **Power BI** | 6 report pages, 50 visuals, 35 DAX measures over a 24-table semantic model |
+| **Published baseline** | 40 findings: 38 UNKNOWN, 2 bounded NO, 0 positive; UNKNOWN is reported, never converted to a conclusion |
+| **Method** | Deterministic rules, no ML or LLM; automated candidates are kept separate from reviewed evidence |
 
 ## Why PULSE exists
 
@@ -18,11 +30,11 @@ Lifecycle categories—adoption readiness, observed adoption, migration friction
 
 The local application provides seven screens: investigation list, investigation overview, repository detail, evidence explorer, finding detail, candidate detail, and artifact provenance. Detail routes retain an explicit case and snapshot.
 
-![PULSE investigation overview](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-5/m5-4/screenshots/02-overview-pytest.png)
+![PULSE investigation overview](docs/phase-5/m5-4/screenshots/02-overview-pytest.png)
 
-![PULSE evidence explorer](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-5/m5-4/screenshots/04-evidence-qdislib.png)
+![PULSE evidence explorer](docs/phase-5/m5-4/screenshots/04-evidence-qdislib.png)
 
-See the [product screenshots](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-5/m5-4/screenshots/README.md) and [technical acceptance results](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-5/m5-4/product-acceptance-results.md). Published investigation pages are read-only. A guarded DRAFT review contract exists in the backend; an authorized real DRAFT review workflow has not been demonstrated.
+See the [product screenshots](docs/phase-5/m5-4/screenshots/README.md) and [technical acceptance results](docs/phase-5/m5-4/product-acceptance-results.md). Published investigation pages are read-only. A guarded DRAFT review contract exists in the backend; an authorized real DRAFT review workflow has not been demonstrated.
 
 ## What is implemented
 
@@ -68,20 +80,9 @@ The following populations must be kept separate.
 
 A **bounded NO** means no qualifying evidence was found under sufficient declared sources and review. It does not prove that no event occurred. UNKNOWN is not zero adoption, successful compatibility, or recovery.
 
-The [Phase 7 experiment](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-7/phase-7-closure.md) is separate from the published baseline. Its results are not promoted into the application or BI evidence by implication. The [task-validation pilot](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/stakeholder-validation/task-pilot/README.md) is **PREPARED_NOT_EXECUTED**; Phase 8 is **NOT_STARTED**.
+The [Phase 7 experiment](docs/phase-7/phase-7-closure.md) is separate from the published baseline. Its results are not promoted into the application or BI evidence by implication. The [task-validation pilot](docs/stakeholder-validation/task-pilot/README.md) is **PREPARED_NOT_EXECUTED**; Phase 8 is **NOT_STARTED**.
 
 ## Run locally
-
-### Select the implementation
-
-The instructions below describe the cumulative implementation. Check out its branch before following them:
-
-```bash
-git fetch origin
-git switch --track origin/docs/pulse-evidence-audit-2026-10-17
-```
-
-If you already have that local branch, use `git switch docs/pulse-evidence-audit-2026-10-17`. The audited integration head is `35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09`.
 
 ### Python engine and source inspection
 
@@ -106,14 +107,14 @@ Collection preserves partial/failure outcomes and returns a nonzero status for a
 
 ### Database and analytical prerequisites
 
-**A fresh clone is not a complete runnable dataset.** Full Phase 2 replay and database loading require four external frozen collection/history roots referenced by the [input manifest](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/data/manifests/phase2-postgres-load-manifest.json). The original baseline manifests also contain machine-specific Windows paths.
+**A fresh clone is not a complete runnable dataset.** Full Phase 2 replay and database loading require four external frozen collection/history roots referenced by the [input manifest](data/manifests/phase2-postgres-load-manifest.json). The original baseline manifests also contain machine-specific Windows paths.
 
 Follow these guides in order:
 
-1. [Local PostgreSQL setup and migration runbook](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-4/m2-implementation/migration-runbook.md).
-2. [Frozen input configuration and verification](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-4/m2-implementation/m2-2-input-manifest.md).
-3. [dbt setup and reconciliation](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/analytics/dbt/README.md).
-4. [Governed replay/publication record](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-4/milestone-4-1b-findings.md).
+1. [Local PostgreSQL setup and migration runbook](docs/phase-4/m2-implementation/migration-runbook.md).
+2. [Frozen input configuration and verification](docs/phase-4/m2-implementation/m2-2-input-manifest.md).
+3. [dbt setup and reconciliation](analytics/dbt/README.md).
+4. [Governed replay/publication record](docs/phase-4/milestone-4-1b-findings.md).
 
 The PostgreSQL setup is a local Windows/PowerShell workflow. Database initialization alone does not populate the two published snapshots needed by the interface. Historical milestone documents describe their state at that time; later publication work adds migration V005.
 
@@ -133,9 +134,9 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`; API documentation is at `http://127.0.0.1:8000/docs`. The frontend defaults to the local API. See [backend configuration](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-5/m5-2/api-implementation.md) for the restricted local PostgreSQL settings and [frontend architecture](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-5/m5-3/frontend-architecture.md) for API-origin configuration.
+Open `http://127.0.0.1:5173`; API documentation is at `http://127.0.0.1:8000/docs`. The frontend defaults to the local API. See [backend configuration](docs/phase-5/m5-2/api-implementation.md) for the restricted local PostgreSQL settings and [frontend architecture](docs/phase-5/m5-3/frontend-architecture.md) for API-origin configuration.
 
-The Power BI text project is [PULSE_Release_Forensics.pbip](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/analytics/powerbi/PULSE_Release_Forensics.pbip). It requires Power BI Desktop and the configured analytical database; see [dashboard validation](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-4/m4-2/power-bi-dashboard-validation.md).
+The Power BI text project is [PULSE_Release_Forensics.pbip](analytics/powerbi/PULSE_Release_Forensics.pbip). It requires Power BI Desktop and the configured analytical database; see [dashboard validation](docs/phase-4/m4-2/power-bi-dashboard-validation.md).
 
 ## Quality and reproducibility
 
@@ -144,7 +145,7 @@ uv run ruff check .
 uv run pytest -p no:cacheprovider
 ```
 
-Database tests require the isolated PostgreSQL environment; without it, database probes can skip. Set `PULSE_REQUIRE_DB_TESTS=1` when database checks must fail rather than skip. See the database runbook before running them.
+CI checks out full history (some replay tests read pinned commits with `git show`). Digest-pinned evidence files are stored byte-for-byte (`.gitattributes`, `-text`) so recorded SHA-256 values hold on every platform. Database tests require the isolated PostgreSQL environment and the external frozen roots; without them, database probes skip. Set `PULSE_REQUIRE_DB_TESTS=1` when database checks must fail rather than skip. See the database runbook before running them.
 
 Frontend checks run from `frontend/`:
 
@@ -155,10 +156,9 @@ npm test
 npm run build
 ```
 
-Evidence from the audit and subsequent integration check:
+Evidence available at the October 17 audit:
 
 - **GitHub Actions confirmed:** 40 Python tests and Ruff passed on the Phase 1 `main` commit.
-- **Current integration CI:** lint passed; 14 tests failed, 164 passed, and 26 skipped. Failures include missing external roots, frozen-input digest mismatches, unavailable historical Git objects in the shallow checkout, and an API error-contract assertion. These failures remain unresolved; the historical counts below do not establish that the branch currently passes CI.
 - **Later repository execution records:** Phase 7 reports 204 Python tests passed; M5.4 reports 11 frontend tests plus lint/typecheck/build; the analytical publication manifest records 30 dbt models and 173 test passes.
 - **Replay records and tests:** hash/identity validation, deterministic reporting, candidate/review lineage, drift rejection, and 46 byte-identical metric outputs across two governed snapshots.
 
@@ -178,15 +178,15 @@ These are different suites and execution contexts. Later counts were not indepen
 
 | Area | Start here |
 | --- | --- |
-| Current evidence-backed briefing | [Repository audit](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/audits/2026-10-17-project-briefing.md) |
-| Feasibility and scope | [Phase 0 findings](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-0/phase-0-findings.md) |
-| Engine demonstration | [HTTPX validation](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-1/validation-case.md) |
-| Automated collection and limitations | [Phase 2 findings](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-2/phase-2-findings.md) |
-| Business analysis | [Requirements and traceability findings](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-3/milestone-4-findings.md) |
-| Governed analytics | [Replay publication](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-4/milestone-4-1b-findings.md) |
-| Interface QA | [Product acceptance results](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-5/m5-4/product-acceptance-results.md) |
-| Decision synthesis | [Phase 6 decision](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-6/phase-6-decision-record.md) |
-| Evidence-depth experiment | [Phase 7 closure](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/phase-7/phase-7-closure.md) |
-| Stakeholder research | [Wave 2 assessment](https://github.com/VenkataVarshiniC/pulse-ecosystem-release-forensics/blob/35d0e561ca57231e0a7d89a4fbf9081b2cf2bd09/docs/stakeholder-validation/wave-2/g8-assessment.md) |
+| Current evidence-backed briefing | [Repository audit](docs/audits/2026-10-17-project-briefing.md) |
+| Feasibility and scope | [Phase 0 findings](docs/phase-0/phase-0-findings.md) |
+| Engine demonstration | [HTTPX validation](docs/phase-1/validation-case.md) |
+| Automated collection and limitations | [Phase 2 findings](docs/phase-2/phase-2-findings.md) |
+| Business analysis | [Requirements and traceability findings](docs/phase-3/milestone-4-findings.md) |
+| Governed analytics | [Replay publication](docs/phase-4/milestone-4-1b-findings.md) |
+| Interface QA | [Product acceptance results](docs/phase-5/m5-4/product-acceptance-results.md) |
+| Decision synthesis | [Phase 6 decision](docs/phase-6/phase-6-decision-record.md) |
+| Evidence-depth experiment | [Phase 7 closure](docs/phase-7/phase-7-closure.md) |
+| Stakeholder research | [Wave 2 assessment](docs/stakeholder-validation/wave-2/g8-assessment.md) |
 
 The next evidence priority is to execute the prepared stakeholder task pilot and assess whether users can interpret the bounded findings and use them in a real investigation decision.

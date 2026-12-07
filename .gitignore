@@ -1,4 +1,5 @@
 .env
+.local/
 .venv/
 __pycache__/
 *.py[cod]
@@ -6,6 +7,12 @@ __pycache__/
 .pytest-tmp/
 .ruff_cache/
 .uv-cache/
+analytics/dbt/target/
+analytics/dbt/logs/
+analytics/dbt/dbt_packages/
+analytics/dbt/.user.yml
+analytics/powerbi/**/*.pbix
+analytics/powerbi/**/.pbi/
 .coverage
 htmlcov/
 dist/
@@ -15,6 +22,12 @@ build/
 data/raw/*
 data/interim/*
 data/processed/*
+!data/processed/phase-2/
+!data/processed/phase-2/**
+!data/raw/phase-7/
+!data/raw/phase-7/**
+!data/processed/phase-7/
+!data/processed/phase-7/**
 !data/**/.gitkeep
 !data/processed/evidence-ledger.jsonl
 !data/raw/httpx-0.28.0/

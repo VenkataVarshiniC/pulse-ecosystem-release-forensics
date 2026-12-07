@@ -1,0 +1,5 @@
+data/processed/m4-1/replay.json text eol=lf
+
+# Digest-pinned evidence files: store byte-for-byte; no line-ending conversion.
+docs/phase-2/evaluation-data/*.jsonl -text
+docs/phase-3/secondary-research/*.jsonl -text
