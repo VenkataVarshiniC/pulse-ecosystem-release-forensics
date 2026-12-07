@@ -6,6 +6,18 @@ PULSE investigates public evidence surrounding a dependency release across a dec
 
 > **Audit scope:** the October 17, 2026 audit inspected the cumulative implementation at commit `49dbbae`. This integration brings that implementation, the evidence briefing, and this README into `main`. The briefing preserves the repository state observed before integration.
 
+## At a glance
+
+| | |
+| --- | --- |
+| **Question** | Which public evidence shows what happened after a dependency release, and which questions remain unanswered? |
+| **Scope** | 2 release cases (pytest 8.0.0, urllib3 2.0.0) across 8 declared downstream repositories |
+| **Pipeline** | GitHub and PyPI collection, raw capture with content hashes, PostgreSQL, dbt, FastAPI, React/TypeScript, Power BI |
+| **Analytics** | 30 dbt models; 46 metric outputs replayed byte-identically across 2 governed snapshots |
+| **Power BI** | 6 report pages, 50 visuals, 35 DAX measures over a 24-table semantic model |
+| **Published baseline** | 40 findings: 38 UNKNOWN, 2 bounded NO, 0 positive; UNKNOWN is reported, never converted to a conclusion |
+| **Method** | Deterministic rules, no ML or LLM; automated candidates are kept separate from reviewed evidence |
+
 ## Why PULSE exists
 
 A dependency update can leave evidence scattered across manifests, issues, pull requests, commits, and release notes. A declaration may show that a version is permitted without proving that it was installed. A bot pull request may quote upstream breakage without demonstrating a downstream incident.
@@ -133,7 +145,7 @@ uv run ruff check .
 uv run pytest -p no:cacheprovider
 ```
 
-Database tests require the isolated PostgreSQL environment; without it, database probes can skip. Set `PULSE_REQUIRE_DB_TESTS=1` when database checks must fail rather than skip. See the database runbook before running them.
+CI checks out full history (some replay tests read pinned commits with `git show`). Digest-pinned evidence files are stored byte-for-byte (`.gitattributes`, `-text`) so recorded SHA-256 values hold on every platform. Database tests require the isolated PostgreSQL environment and the external frozen roots; without them, database probes skip. Set `PULSE_REQUIRE_DB_TESTS=1` when database checks must fail rather than skip. See the database runbook before running them.
 
 Frontend checks run from `frontend/`:
 

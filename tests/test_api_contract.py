@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from pulse.api.app import app
+from pulse.api.app import app, get_service
 from pulse.api.config import PUBLISHED_SNAPSHOT_IDS, Settings
 from pulse.api.errors import ApiError
 from pulse.api.review import ReviewPolicy, review_gate
@@ -129,8 +129,14 @@ def test_published_candidate_post_rejected_without_database_write() -> None:
 
 
 def test_invalid_request_returns_typed_error() -> None:
-    response = TestClient(app).get(
-        "/api/v1/investigations/not-a-uuid", params={"snapshot_id": str(uuid4())}
-    )
+    # Request validation must not depend on a live database, so the service
+    # dependency is replaced with a stub that is never used.
+    app.dependency_overrides[get_service] = lambda: None
+    try:
+        response = TestClient(app).get(
+            "/api/v1/investigations/not-a-uuid", params={"snapshot_id": str(uuid4())}
+        )
+    finally:
+        app.dependency_overrides.pop(get_service, None)
     assert response.status_code == 422
     assert response.json()["code"] == "INVALID_REQUEST"
