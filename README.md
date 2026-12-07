@@ -2,7 +2,7 @@
 
 PULSE investigates public evidence surrounding a dependency release across a declared set of downstream repositories. It preserves source provenance, separates automated candidates from reviewed evidence, and makes missing or insufficient evidence visible in reports, analytics, and an interactive investigation interface.
 
-**Status:** working local prototype with bounded technical validation and partial stakeholder validation. The implementation on this branch includes the collection engine, PostgreSQL/dbt analytics, Power BI project, React/FastAPI interface, and an isolated evidence-depth experiment. See the [repository audit](docs/audits/2026-10-17-project-briefing.md) for commit-pinned evidence and claim boundaries.
+**Status:** working local prototype with bounded technical validation and partial stakeholder validation. The implementation in this repository includes the collection engine, PostgreSQL/dbt analytics, Power BI project, React/FastAPI interface, and an isolated evidence-depth experiment. See the [repository audit](docs/audits/2026-10-17-project-briefing.md) for commit-pinned evidence and claim boundaries.
 
 > **Audit scope:** the October 17, 2026 audit inspected the cumulative implementation at commit `49dbbae`. This integration brings that implementation, the evidence briefing, and this README into `main`. The briefing preserves the repository state observed before integration.
 
@@ -158,7 +158,7 @@ npm run build
 
 Evidence available at the October 17 audit:
 
-- **GitHub Actions confirmed:** 40 Python tests and Ruff passed on the Phase 1 `main` commit.
+- **GitHub Actions confirmed:** on `main` after integration (December 2026), Ruff passed and pytest reported 173 passed and 31 skipped. The skipped tests are database tests that need the external frozen collection roots (see Database and analytical prerequisites). The 40-test result earlier in the project was for the Phase 1 commit only.
 - **Later repository execution records:** Phase 7 reports 204 Python tests passed; M5.4 reports 11 frontend tests plus lint/typecheck/build; the analytical publication manifest records 30 dbt models and 173 test passes.
 - **Replay records and tests:** hash/identity validation, deterministic reporting, candidate/review lineage, drift rejection, and 46 byte-identical metric outputs across two governed snapshots.
 
